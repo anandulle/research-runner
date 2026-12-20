@@ -13,6 +13,72 @@ no subscription and no paid AI service.
 
 <p align="center"><img src="assets/how-it-works.svg" alt="How it works: 1 you ask, 2 a free cloud GPU runs an open AI model that reads PubMed, 3 the result is locked with a one-time code, 4 you open it with the link and code from your email" width="100%"></p>
 
+## Easy run
+
+**No technical background needed.** About 20 minutes, once. After that it runs by itself, and you only read emails
+and tap buttons on your own web page. It costs nothing.
+
+### Step 1 · Make three free accounts
+
+| Account | What it is for | How |
+|---|---|---|
+| **GitHub** | stores your copy of this tool and your private results, and runs it on a schedule | Sign up at [github.com/signup](https://github.com/signup) |
+| **Kaggle** | lends a free computer with a powerful graphics card, where the AI reads the papers | Sign up at [kaggle.com](https://www.kaggle.com), then in *Settings* verify your phone number |
+| **Gmail** (one you already have is fine) | sends you an email when a result is ready | Turn on *2-Step Verification*, then make an **app password** at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) and keep the 16 letters it shows |
+
+On Kaggle, also make your **key**: click your picture → *Settings* → *API* → **Generate New Token**, and keep the text it
+shows (it starts with `KGAT_`).
+
+### Step 2 · Install three free programs
+
+Download each one and click *Next* until it is done (keep the suggested options):
+
+1. **Python** – [python.org/downloads](https://www.python.org/downloads/). On Windows, tick *Add Python to PATH* on the first screen.
+2. **Git** – [git-scm.com/downloads](https://git-scm.com/downloads)
+3. **GitHub CLI** – [cli.github.com](https://cli.github.com)
+
+### Step 3 · Paste three lines
+
+Open the **terminal**: on Windows press the *Start* key, type `PowerShell`, press Enter. On a Mac press
+*Cmd + Space*, type `Terminal`, press Enter. Then paste these lines one at a time and press Enter after each:
+
+```
+gh auth login
+git clone https://github.com/anandulle/research-runner.git
+cd research-runner
+```
+
+The first line opens your browser: choose *GitHub.com*, then *Login with a web browser*, and click **Authorize**.
+
+Now start the setup (Windows: the first line; Mac: the second):
+
+```
+py setup/setup.py
+python3 setup/setup.py
+```
+
+### Step 4 · Answer five questions
+
+The setup asks, one at a time:
+
+1. your **Kaggle username** (the name in your Kaggle page's address, kaggle.com/*name*);
+2. your **Kaggle key** (`KGAT_...`, from step 1; nothing shows while you paste it, that is normal);
+3. your **Gmail address**;
+4. its **app password** (the 16 letters; again nothing shows);
+5. **where emails should go** (press Enter to use the same Gmail).
+
+It may also ask for your digest topics; press Enter to skip, you can add them later. Then it does everything else by
+itself and prints the address of **your own Research Runner page**. It is safe to run again if anything goes wrong.
+
+### Step 5 · Use it
+
+1. Open your page (`https://<your-github-name>.github.io/research-runner/`). Add it to your phone's home screen if you like.
+2. Go to **Research Planner** and follow the on-screen steps once to connect it (it shows each click).
+3. Type a research question (or tap *Try an example*), tick **Quick trial**, and press **Make my research plan**.
+4. About half an hour later, an email arrives with **Open it** and a code. Tap the button, type the code, and your plan opens.
+
+Each weekday morning the **daily digest** arrives the same way, once you have given it your topics.
+
 ## Private by design
 
 The code is open; **what it makes for you is never public, for anyone who sets it up**:
@@ -28,20 +94,13 @@ The code is open; **what it makes for you is never public, for anyone who sets i
 The key you give your website (a GitHub token) can only start runs and see their status; it cannot read anything they
 made. A result opens only with its code, which exists only in the email that announced it.
 
-## Set up your own (15 minutes)
+## Setting up, step by step
 
 You need: a GitHub account, a [Kaggle](https://www.kaggle.com) account (free; verify your phone for GPU access), a Gmail
 address with an [app password](https://myaccount.google.com/apppasswords), and on your computer Python 3.11+, git and the
 [GitHub CLI](https://cli.github.com) (`gh auth login` once).
 
-```bash
-git clone https://github.com/anandulle/research-runner.git
-cd research-runner
-python setup/setup.py --dry-run     # see every step first; nothing is changed
-python setup/setup.py               # then do it
-```
-
-It asks for your Kaggle username and API token (Kaggle → Settings → API → *Generate New Token*), the Gmail address and its
+The [easy run](#easy-run) above is all you type. It asks for your Kaggle username and API token (Kaggle → Settings → API → *Generate New Token*), the Gmail address and its
 app password (typed without showing), where emails go, and optionally your digest topics (a Scribe `config.yaml`; see
 [Scribe's README](https://github.com/anandulle/scribe)). Then, in your GitHub account, it:
 
