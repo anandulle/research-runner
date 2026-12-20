@@ -2,6 +2,15 @@
  {
   "kind": "enguru",
   "status": "done",
+  "finished": "2026-12-20T15:32:06Z",
+  "run_id": "50638045055",
+  "minutes": 35.6,
+  "trial": true,
+  "id": "5286045e8852903705ed6710"
+ },
+ {
+  "kind": "enguru",
+  "status": "done",
   "finished": "2026-12-20T12:41:03Z",
   "run_id": "50622126625",
   "minutes": 30.9,
