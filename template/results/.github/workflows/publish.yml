@@ -1,0 +1,51 @@
+name: publish
+
+# When a result is saved here (a daily digest or a research plan): lock it with a one-time code, put the locked copy
+# and a status-only list on your site, and email you the link and the code. The email is only the notification.
+on:
+  push:
+    branches: [main]
+    paths: ["scribe/**", "enguru/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: publish                 # one at a time: never publish or email a result twice
+  cancel-in-progress: false
+
+permissions:
+  contents: write                # record published.json here
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Lock, publish and notify
+        env:
+          RUNNER_DEPLOY_KEY: ${{ secrets.RUNNER_DEPLOY_KEY }}   # writes to your site repository only
+          SITE_REPO: ${{ vars.SITE_REPO }}                     # optional: owner/name (default <owner>/research-runner)
+          SITE_URL: ${{ vars.SITE_URL }}                       # optional: its address (default https://<owner>.github.io/<name>)
+          NOTIFY_FROM: ${{ secrets.EMAIL_FROM }}
+          NOTIFY_TO: ${{ secrets.EMAIL_TO }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: python .github/scripts/publish.py .
+
+      - name: Remember what was published
+        if: always()
+        run: |
+          git config user.name research-bot
+          git config user.email research-bot@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "published"
+          for i in 1 2 3; do
+            git push -q origin HEAD:main && exit 0
+            git pull -q --rebase origin main; sleep $((i * 3))
+          done
+          exit 1
