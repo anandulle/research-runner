@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Only this site's own script and GitHub's API: no third-party code can see the token. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#2457c5">
+  <title>Research Runner</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="icon.svg" alt="" width="36" height="36">
+      <div>
+        <h1>Research Runner</h1>
+        <p class="sub">Start your cloud research runs. Results arrive by email.</p>
+      </div>
+    </div>
+    <button id="forget" class="link" hidden>Forget token</button>
+  </header>
+
+  <main>
+    <!-- One-time setup on each device -->
+    <section id="setup" class="card" hidden>
+      <h2>Connect to GitHub <span class="muted">(once on this device)</span></h2>
+      <ol class="steps">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
+        <li><b>Repository access:</b> <i>Only select repositories</i> → <code>scribe</code> and <code>EnGuru-lite</code>.</li>
+        <li><b>Permissions → Repository → Actions:</b> <i>Read and write</i>. Nothing else.</li>
+        <li>Pick an expiry (e.g. 90 days), generate, and paste it here.</li>
+      </ol>
+      <form id="token-form" class="row" autocomplete="off">
+        <input id="token" type="password" placeholder="github_pat_…" spellcheck="false" aria-label="GitHub token">
+        <button type="submit" class="primary">Connect</button>
+      </form>
+      <p class="note">The token is kept only in this browser and sent only to api.github.com. It can start and read
+        workflow runs in those two repositories, nothing else.</p>
+      <p id="setup-msg" class="msg" role="status"></p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2>EnGuru-lite <span class="muted">research question → first pass</span></h2>
+          <span class="pill">15–25 min · Kaggle GPU</span>
+        </div>
+        <form id="enguru-form" class="grid" autocomplete="off">
+          <label>Topic name
+            <input id="topic" list="topics" placeholder="e.g. colon_survival" required pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" spellcheck="false">
+            <datalist id="topics"></datalist>
+          </label>
+          <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted">(about half the GPU time)</span></label>
+          <button type="submit" class="primary">Run first pass</button>
+        </form>
+        <p class="note">A name from your <code>ENGURU_TOPICS</code> secret. The summary and the run folder come by email.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Scribe <span class="muted">daily research digest</span></h2>
+          <span class="pill">Mon–Fri 09:00 IST by itself</span>
+        </div>
+        <div class="buttons">
+          <button data-scribe="full" class="primary">Send today's digest now</button>
+          <button data-scribe="smoke">Smoke test <span class="muted">(1 paper)</span></button>
+          <button data-scribe="resend">Re-send last email <span class="muted">(no GPU)</span></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Recent runs</h2>
+          <button id="refresh" class="link">Refresh</button>
+        </div>
+        <ul id="runs" class="runs" aria-live="polite"></ul>
+        <p id="runs-msg" class="note"></p>
+      </section>
+    </div>
+
+    <p id="toast" class="toast" role="status" hidden></p>
+  </main>
+
+  <footer>Runs on GitHub Actions and Kaggle's free GPUs · this page stores nothing but your token, in this browser</footer>
+</body>
+</html>

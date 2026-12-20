@@ -1,0 +1,65 @@
+:root {
+  --bg: #f5f7fa; --card: #ffffff; --ink: #17202a; --soft: #5b6675; --line: #dfe4ea;
+  --blue: #2457c5; --blue-ink: #ffffff; --ok: #0f766e; --bad: #b42318; --live: #b26b00;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1419; --card: #182028; --ink: #e8edf2; --soft: #9aa6b4; --line: #2a3541;
+          --blue: #4f83f0; --ok: #3cc4b4; --bad: #ff6b5b; --live: #f2b54b; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font: 16px/1.5 Inter, "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+header { display: flex; align-items: center; justify-content: space-between; padding-top: 24px; padding-bottom: 8px; }
+.brand { display: flex; gap: 12px; align-items: center; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 18px; margin: 0; }
+.sub, .muted, .note { color: var(--soft); }
+.sub { margin: 0; font-size: 14px; }
+.muted { font-weight: 400; font-size: 0.85em; }
+.note { font-size: 13px; margin: 10px 0 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+        margin: 14px 0; box-shadow: 0 1px 3px rgba(20, 30, 40, 0.06); }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.pill { font-size: 12px; color: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+input[type=text], input:not([type]), input[type=password] {
+  font: inherit; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); width: 100%; }
+input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+input[type=checkbox] { width: 18px; height: 18px; }
+button { font: inherit; font-weight: 600; border-radius: 10px; padding: 11px 16px; border: 1px solid var(--line);
+         background: var(--card); color: var(--ink); cursor: pointer; min-height: 44px; }
+button:hover { border-color: var(--blue); }
+button:disabled { opacity: 0.55; cursor: progress; }
+button.primary { background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+button.link { background: none; border: none; color: var(--blue); padding: 6px 4px; min-height: 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.row { display: flex; gap: 10px; }
+.row input { flex: 1; }
+.steps { margin: 12px 0; padding-left: 22px; font-size: 14px; }
+.steps li { margin: 4px 0; }
+code { font-family: "JetBrains Mono", Consolas, Menlo, monospace; font-size: 0.9em; background: var(--bg);
+       padding: 1px 5px; border-radius: 5px; }
+a { color: var(--blue); }
+.runs { list-style: none; margin: 0; padding: 0; }
+.runs li { border-top: 1px solid var(--line); }
+.runs li:first-child { border-top: none; }
+.runs a { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; color: var(--ink);
+          text-decoration: none; flex-wrap: wrap; }
+.runs a:hover .what b { color: var(--blue); }
+.when { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.badge { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; border: 1px solid currentColor; }
+.badge.ok { color: var(--ok); } .badge.bad { color: var(--bad); } .badge.live { color: var(--live); } .badge.muted { color: var(--soft); }
+.msg, .bad { color: var(--bad); }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: min(92vw, 640px);
+         background: var(--ink); color: var(--bg); padding: 12px 16px; border-radius: 12px; font-size: 14px;
+         box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); margin: 0; }
+.toast.bad { background: var(--bad); color: #fff; }
+footer { color: var(--soft); font-size: 12px; padding-top: 10px; padding-bottom: 30px; }
+@media (min-width: 640px) {
+  .grid { grid-template-columns: 1fr auto; align-items: end; }
+  .grid label:first-child { grid-column: 1 / -1; }
+}
