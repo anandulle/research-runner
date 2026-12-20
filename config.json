@@ -1,0 +1,7 @@
+{
+  "owner": "",
+  "results_repo": "research-results",
+  "digest_repo": "scribe",
+  "digest_workflow": "daily-digest.yml",
+  "planner_workflow": "research-planner.yml"
+}

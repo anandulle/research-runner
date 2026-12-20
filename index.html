@@ -8,7 +8,7 @@
         content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#2563eb">
-  <meta name="description" content="A daily research digest and research plans, run for free in the cloud.">
+  <meta name="description" content="Daily research digests and research plans, run for free in the cloud. Every result is private.">
   <title>Research Runner</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -36,13 +36,14 @@
         <h2>Your research assistant, working in the cloud</h2>
         <button id="intro-hide" class="link" type="button">Hide</button>
       </div>
-      <p class="lead">Research Runner does two things. <b>Every weekday morning</b> it finds the newest papers on chosen
-        topics, ranks them and writes a short digest, which anyone can read here. And <b>whenever you have a research
-        question</b>, it reads the literature and drafts a research plan: what is known, which data exist, where the
-        gaps are, and a testable idea. The heavy work runs on free cloud computers, so no computer has to stay on.
-        Research plans are private to you.</p>
+      <p class="lead">Research Runner does two things. <b>Every weekday morning</b> it finds the newest papers on your
+        topics and writes a short digest. And <b>whenever you have a research question</b>, it reads the literature
+        and drafts a research plan: what is known, which data exist, where the gaps are, and a testable idea. The work
+        runs on free cloud computers, so no computer has to stay on.</p>
+      <p class="lead"><b>Everything it makes is private.</b> This page only shows whether a run is going, done or
+        failed. Each result is locked; an email brings you a link and a one-time code, and only that code opens it.</p>
 
-      <svg class="flow" viewBox="0 0 880 128" role="img" aria-label="How it works: you ask, a free cloud computer runs an AI model that reads the literature, the result is saved, you read it here and get an email.">
+      <svg class="flow" viewBox="0 0 880 128" role="img" aria-label="How it works: you ask, a free cloud computer runs an AI model that reads the literature, the result is locked, you open it with the code from your email.">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
         <g>
           <rect class="box" x="2" y="10" width="196" height="108" rx="14"/>
@@ -65,26 +66,26 @@
         <g>
           <rect class="box" x="458" y="10" width="196" height="108" rx="14"/>
           <circle class="num" cx="484" cy="36" r="13"/><text class="numtxt" x="484" y="41" text-anchor="middle">3</text>
-          <text class="t" x="504" y="41">Published</text>
-          <text class="s" x="474" y="70">digests openly here;</text>
-          <text class="s" x="474" y="88">research plans locked</text>
-          <text class="s" x="474" y="106">with a code only you get</text>
+          <text class="t" x="504" y="41">Locked</text>
+          <text class="s" x="474" y="70">with a one-time code;</text>
+          <text class="s" x="474" y="88">nobody can read it</text>
+          <text class="s" x="474" y="106">without that code</text>
         </g>
         <path class="arrow" d="M658,64 H682" marker-end="url(#ah)"/>
         <g>
           <rect class="box" x="686" y="10" width="192" height="108" rx="14"/>
           <circle class="num" cx="712" cy="36" r="13"/><text class="numtxt" x="712" y="41" text-anchor="middle">4</text>
-          <text class="t" x="732" y="41">You read it</text>
-          <text class="s" x="702" y="70">in any browser: an email</text>
-          <text class="s" x="702" y="88">brings the link (and the</text>
-          <text class="s" x="702" y="106">code for a plan)</text>
+          <text class="t" x="732" y="41">You open it</text>
+          <text class="s" x="702" y="70">in any browser, with the</text>
+          <text class="s" x="702" y="88">link and code from your</text>
+          <text class="s" x="702" y="106">email</text>
         </g>
       </svg>
       <ol class="flow-mobile">
         <li><b>You ask</b><span>Write a question and tap Run, or the digest starts by itself at 9:00 AM.</span></li>
         <li><b>A free cloud GPU</b><span>runs an open AI model (Qwen3-30B) that reads PubMed for you.</span></li>
-        <li><b>Published</b><span>digests openly here; research plans locked with a code only you get.</span></li>
-        <li><b>You read it</b><span>in any browser: an email brings the link (and the code for a plan).</span></li>
+        <li><b>Locked</b><span>with a one-time code; nobody can read it without that code.</span></li>
+        <li><b>You open it</b><span>in any browser, with the link and code from your email.</span></li>
       </ol>
     </section>
     <p id="intro-show" class="small" hidden><button id="intro-again" class="link" type="button">What is this? How does it work?</button></p>
@@ -95,44 +96,41 @@
       <button role="tab" data-panel="log" aria-selected="false">Log <span id="count-log" class="count bad" hidden></span></button>
     </nav>
 
-    <!-- ================= Daily Digest (public) ================= -->
+    <!-- ================= Daily Digest ================= -->
     <div id="panel-digest" role="tabpanel">
       <section class="card">
-        <div class="card-head">
-          <h2>Reader's Digest</h2>
-          <span id="next-digest" class="tag"></span>
+        <div class="card-head"><h2>Reader's Digest</h2></div>
+        <div class="split">
+          <div>
+            <p class="lead">Every weekday at 9:00 AM (India time) the newest papers on your topics are found, ranked by
+              relevance and impact, and the best ones summarized. When it is ready, an email brings the link and code.</p>
+            <div id="digest-owner" class="buttons" style="margin-top:14px" hidden>
+              <button data-scribe="full" class="primary">Get today's digest now</button>
+              <button data-scribe="resend">Email me the last one again</button>
+              <button data-scribe="smoke" class="link">Quick test (1 paper)</button>
+            </div>
+          </div>
+          <div id="countdown" class="ring-box" aria-live="polite"></div>
         </div>
-        <p class="lead">Every weekday at 9:00 AM (India time) the newest papers on the chosen topics are found, ranked
-          by relevance and impact, and the best ones are summarized. Each digest opens as a page in any browser.</p>
-        <div id="digest-owner" class="buttons" style="margin-top:14px" hidden>
-          <button data-scribe="full" class="primary">Get today's digest now</button>
-          <button data-scribe="resend">Email me the last one again</button>
-          <button data-scribe="smoke" class="link">Quick test (1 paper)</button>
-        </div>
+        <div id="digest-strip" class="strip-box"></div>
       </section>
       <div id="digest-working"></div>
-      <div id="digest-latest"></div>
       <section class="card">
-        <div class="card-head"><h2>Earlier digests</h2></div>
+        <div class="card-head"><h2>Your digests</h2><span class="small muted">open with the code from its email</span></div>
         <ul id="digest-list" class="list"></ul>
         <p id="digest-msg" class="empty small"></p>
       </section>
     </div>
 
-    <!-- ================= Research Planner (yours) ================= -->
+    <!-- ================= Research Planner ================= -->
     <div id="panel-planner" role="tabpanel" hidden>
       <section class="card">
         <h2>Ask a research question</h2>
-        <p class="lead">In about 20 minutes you get a research plan, built in five steps from up to 300 PubMed abstracts.
-          Every number in it links to the sentence it comes from.</p>
-        <div class="steps5" aria-label="What the plan contains">
-          <div class="step"><b>1 Literature</b><span>papers read, main themes</span></div>
-          <div class="step"><b>2 Data</b><span>datasets the field uses</span></div>
-          <div class="step"><b>3 Results so far</b><span>typical and best scores</span></div>
-          <div class="step"><b>4 Gaps</b><span>open problems, with papers</span></div>
-          <div class="step"><b>5 Hypothesis</b><span>a testable idea, scored</span></div>
-        </div>
-        <form id="plan-form" class="stack" autocomplete="off" style="margin-top:16px">
+        <p class="lead">A plan is built in five steps from up to 300 PubMed abstracts; every number in it links to the
+          sentence it comes from.</p>
+        <div id="pipeline" class="pipeline" aria-live="polite"></div>
+        <p id="pipeline-note" class="small muted center"></p>
+        <form id="plan-form" class="stack" autocomplete="off" style="margin-top:18px">
           <label>Your research question
             <textarea id="q" rows="4" required minlength="10" maxlength="2000"
               placeholder="In <who>, does <what> <predict / improve / explain> <outcome> compared with <today's best>, and <for whom / why>?"></textarea>
@@ -160,17 +158,23 @@
               </div>
             </div>
           </details>
+          <label>A short name for it <span class="muted small">(optional, shown on this page; keep it vague)</span>
+            <input id="label" maxlength="60" placeholder="e.g. colon slides #1" spellcheck="false">
+          </label>
           <div class="row-end">
-            <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted small">(fewer papers, about 10 min)</span></label>
+            <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted small">(fewer papers, faster)</span></label>
             <button type="submit" class="primary">Make my research plan</button>
           </div>
         </form>
-        <p class="small muted" style="margin-top:12px">Private: your question never appears anywhere public. An email brings
-          a link and a one-time code; the plan opens in any browser.</p>
+        <p class="small muted" style="margin-top:12px">Your question never appears anywhere, not even in a log. When the plan is
+          ready, an email brings a link and a one-time code.</p>
       </section>
       <div id="planner-working"></div>
-      <div id="plan-list"></div>
-      <p id="plan-msg" class="empty small"></p>
+      <section class="card">
+        <div class="card-head"><h2>Your plans</h2><span class="small muted">open with the code from its email</span></div>
+        <ul id="plan-list" class="list"></ul>
+        <p id="plan-msg" class="empty small"></p>
+      </section>
     </div>
 
     <!-- ================= Log ================= -->
@@ -183,49 +187,36 @@
       </section>
       <section id="device-card" class="card">
         <h2>This device</h2>
-        <p class="lead">Your GitHub key is stored in this browser only. Remove it when you stop using this device.</p>
+        <p class="lead">Your GitHub key is stored in this browser only. It can start runs and see their status; it cannot
+          read anything they made. Remove it when you stop using this device.</p>
         <div class="buttons" style="margin-top:12px"><button id="forget" type="button">Remove my key from this browser</button></div>
       </section>
     </div>
 
-    <!-- ================= Connect (only for the Planner and the Log) ================= -->
+    <!-- ================= Connect (to start runs and see live status) ================= -->
     <section id="setup" class="card" hidden>
       <h2>Connect your GitHub account</h2>
-      <p class="lead">Starting a research plan and reading the log need a key from your GitHub account (a "token").
-        You do this once on each device; it takes two minutes:</p>
+      <p class="lead">Starting runs and seeing their live status need a key from your GitHub account (a "token"), once
+        on each device. It cannot read anything your runs made: results open only with the code from their email.</p>
       <ol class="stack" style="padding-left:20px;margin:14px 0">
-        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a> (sign in if asked).</li>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
         <li><b>Name</b> it "Research Runner" and choose an <b>expiry</b>, e.g. 90 days.</li>
-        <li><b>Repository access</b> → <i>Only select repositories</i> → <code>scribe</code> and <code>research-results</code>.</li>
-        <li><b>Repository permissions</b> → <i>Actions: Read and write</i> and <i>Contents: Read-only</i>. Leave the rest.</li>
+        <li><b>Repository access</b> → <i>Only select repositories</i> → <code id="repo-a">scribe</code> and <code id="repo-b">research-results</code>.</li>
+        <li><b>Repository permissions</b> → <i>Actions: Read and write</i>. Nothing else.</li>
         <li>Click <b>Generate token</b>, copy it, and paste it here.</li>
       </ol>
       <form id="token-form" class="buttons" autocomplete="off">
         <input id="token" type="password" placeholder="github_pat_…" spellcheck="false" aria-label="GitHub token" style="flex:1;min-width:220px">
         <button type="submit" class="primary">Connect</button>
       </form>
-      <p class="small muted" style="margin-top:10px">The key stays in this browser only and is sent only to GitHub. It can
-        start your runs and read your results, nothing else.</p>
+      <p class="small muted" style="margin-top:10px">The key stays in this browser only and is sent only to GitHub.</p>
       <p id="setup-msg" class="small" style="color:var(--bad);margin-top:6px" role="status"></p>
     </section>
-
-    <!-- A saved plan, drawn in an isolated shadow DOM with its own styles; nothing executable is kept. -->
-    <div id="viewer" class="viewer" hidden>
-      <div class="viewer-bar">
-        <button id="viewer-close" type="button">← Back</button>
-        <div class="viewer-title"><b id="viewer-title"></b></div>
-        <button id="viewer-save" type="button" title="Save this page as an .html file">Save as HTML</button>
-        <button id="viewer-download" type="button" hidden>Data (.zip)</button>
-      </div>
-      <div id="viewer-body" class="viewer-body"></div>
-    </div>
 
     <p id="toast" class="toast" role="status" hidden></p>
   </main>
 
-  <footer class="wrap">Runs on GitHub Actions and Kaggle's free GPUs with open-source tools
-    (<a href="https://github.com/anandulle/scribe" target="_blank" rel="noopener">Scribe</a>,
-    <a href="https://github.com/anandulle/EnGuru-lite" target="_blank" rel="noopener">EnGuru-lite</a>).
-    Research plans stay private; this page keeps nothing but your key, in your browser.</footer>
+  <footer class="wrap">Open-source tools (<a href="https://github.com/anandulle/research-runner" target="_blank" rel="noopener">set up your own</a>) on
+    GitHub Actions and Kaggle's free GPUs. Every result is locked; this page keeps nothing but your key, in your browser.</footer>
 </body>
 </html>

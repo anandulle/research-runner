@@ -30,8 +30,8 @@
   <main class="wrap">
     <section id="ask" class="card unlock">
       <h2>Enter the code from your email</h2>
-      <p class="lead">This result is locked so that only you can read it. Type the 10-letter code from the email that
-        brought you here. It is checked on this device; nothing is sent anywhere.</p>
+      <p class="lead">This result is locked so that only the person with its email can read it. Type the 10-letter
+        code from that email. It is checked on this device; nothing is sent anywhere, and it is not remembered.</p>
       <form id="code-form" class="buttons" autocomplete="off" style="margin-top:16px">
         <input id="code" class="code-input" inputmode="text" autocapitalize="characters" spellcheck="false"
                placeholder="ABCDE-FGHJK" maxlength="14" aria-label="Code from your email" required>
@@ -46,6 +46,7 @@
       <a class="btn" href="./" title="All results">← Research Runner</a>
       <div class="viewer-title"><b id="title"></b></div>
       <button id="save" type="button" title="Save this page as an .html file you can open in any browser">Save as HTML</button>
+      <button id="data" type="button" title="The run folder (.zip), to continue on a laptop" hidden>Data (.zip)</button>
       <button id="theme2" class="icon-btn" type="button" aria-label="Switch light / dark"></button>
     </div>
     <div id="page" class="viewer-body"></div>
