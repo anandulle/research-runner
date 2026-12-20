@@ -7,135 +7,216 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#2457c5">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="Your daily research digest and research plans, run for free in the cloud.">
   <title>Research Runner</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="icon.svg" alt="" width="36" height="36">
-      <div>
-        <h1>Research Runner</h1>
-        <p class="sub">Your daily digest and your research plans, run in the cloud.</p>
-      </div>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./">
+        <img src="icon.svg" alt="" width="34" height="34">
+        <span><h1>Research Runner</h1><small>Daily digest · Research planner</small></span>
+      </a>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch light / dark" title="Theme"></button>
     </div>
-    <button id="forget" class="link" hidden>Forget token</button>
   </header>
 
-  <main>
-    <!-- One-time setup on each device -->
-    <section id="setup" class="card" hidden>
-      <h2>Connect to GitHub <span class="muted">(once on this device)</span></h2>
-      <ol class="steps">
-        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-        <li><b>Repository access:</b> <i>Only select repositories</i> → <code>scribe</code> and <code>research-results</code>.</li>
-        <li><b>Permissions → Repository:</b> <i>Actions: Read and write</i> and <i>Contents: Read-only</i>. Nothing else.</li>
-        <li>Pick an expiry (e.g. 90 days), generate, and paste it here.</li>
+  <main class="wrap">
+    <!-- ================= What this is (shown until you hide it) ================= -->
+    <section id="intro" class="card hero">
+      <div class="card-head">
+        <h2>Your research assistant, working in the cloud</h2>
+        <button id="intro-hide" class="link" type="button">Hide</button>
+      </div>
+      <p class="lead">Research Runner does two things for you. <b>Every weekday morning</b> it finds the newest papers on
+        your topics, ranks them and sends you a short digest. And <b>whenever you have a research question</b>, it reads
+        the literature and drafts a research plan: what is known, which data exist, where the gaps are, and a testable
+        idea. The heavy work runs on free cloud computers, so your own computer can stay off. Everything it finds is
+        private to you.</p>
+
+      <svg class="flow" viewBox="0 0 880 128" role="img" aria-label="How it works: you ask, a free cloud computer runs an AI model that reads the literature, the result is saved privately, you read it here and get an email.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+        <g>
+          <rect class="box" x="2" y="10" width="196" height="108" rx="14"/>
+          <circle class="num" cx="28" cy="36" r="13"/><text class="numtxt" x="28" y="41" text-anchor="middle">1</text>
+          <text class="t" x="48" y="41">You ask</text>
+          <text class="s" x="18" y="70">Tap Run with a question,</text>
+          <text class="s" x="18" y="88">or it starts by itself at</text>
+          <text class="s" x="18" y="106">9:00 AM on weekdays</text>
+        </g>
+        <path class="arrow" d="M202,64 H226" marker-end="url(#ah)"/>
+        <g>
+          <rect class="box" x="230" y="10" width="196" height="108" rx="14"/>
+          <circle class="num" cx="256" cy="36" r="13"/><text class="numtxt" x="256" y="41" text-anchor="middle">2</text>
+          <text class="t" x="276" y="41">A free cloud GPU</text>
+          <text class="s" x="246" y="70">runs an open AI model</text>
+          <text class="s" x="246" y="88">(Qwen3-30B) that reads</text>
+          <text class="s" x="246" y="106">PubMed for you</text>
+        </g>
+        <path class="arrow" d="M430,64 H454" marker-end="url(#ah)"/>
+        <g>
+          <rect class="box" x="458" y="10" width="196" height="108" rx="14"/>
+          <circle class="num" cx="484" cy="36" r="13"/><text class="numtxt" x="484" y="41" text-anchor="middle">3</text>
+          <text class="t" x="504" y="41">Saved privately</text>
+          <text class="s" x="474" y="70">in your own private</text>
+          <text class="s" x="474" y="88">GitHub storage. Only you</text>
+          <text class="s" x="474" y="106">can see it</text>
+        </g>
+        <path class="arrow" d="M658,64 H682" marker-end="url(#ah)"/>
+        <g>
+          <rect class="box" x="686" y="10" width="192" height="108" rx="14"/>
+          <circle class="num" cx="712" cy="36" r="13"/><text class="numtxt" x="712" y="41" text-anchor="middle">4</text>
+          <text class="t" x="732" y="41">You read it here</text>
+          <text class="s" x="702" y="70">on any phone or laptop,</text>
+          <text class="s" x="702" y="88">and an email tells you</text>
+          <text class="s" x="702" y="106">when it is ready</text>
+        </g>
+      </svg>
+      <ol class="flow-mobile">
+        <li><b>You ask</b><span>Tap Run with a question, or it starts by itself at 9:00 AM on weekdays.</span></li>
+        <li><b>A free cloud GPU</b><span>runs an open AI model (Qwen3-30B) that reads PubMed for you.</span></li>
+        <li><b>Saved privately</b><span>in your own private GitHub storage. Only you can see it.</span></li>
+        <li><b>You read it here</b><span>on any phone or laptop; an email tells you when it is ready.</span></li>
       </ol>
-      <form id="token-form" class="row" autocomplete="off">
-        <input id="token" type="password" placeholder="github_pat_…" spellcheck="false" aria-label="GitHub token">
+    </section>
+    <p id="intro-show" class="small muted" hidden><button id="intro-again" class="link" type="button">What is this? How does it work?</button></p>
+
+    <!-- ================= One-time connection ================= -->
+    <section id="setup" class="card" hidden>
+      <h2>Connect once on this device</h2>
+      <p class="lead">To start runs and read your private results, this page needs a key from your GitHub account
+        (a "token"). It takes two minutes:</p>
+      <ol class="stack" style="padding-left:20px;margin:14px 0">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a> (sign in if asked).</li>
+        <li><b>Name</b> it "Research Runner" and choose an <b>expiry</b>, e.g. 90 days.</li>
+        <li><b>Repository access</b> → <i>Only select repositories</i> → pick <code>scribe</code> and <code>research-results</code>.</li>
+        <li><b>Repository permissions</b> → <i>Actions: Read and write</i> and <i>Contents: Read-only</i>. Leave the rest.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it here.</li>
+      </ol>
+      <form id="token-form" class="buttons" autocomplete="off">
+        <input id="token" type="password" placeholder="github_pat_…" spellcheck="false" aria-label="GitHub token" style="flex:1;min-width:220px">
         <button type="submit" class="primary">Connect</button>
       </form>
-      <p class="note">The token is kept only in this browser and sent only to api.github.com. It can start runs and
-        read your saved results in those two repositories, nothing else.</p>
-      <p id="setup-msg" class="msg" role="status"></p>
+      <p class="small muted" style="margin-top:10px">The key stays in this browser only and is sent only to GitHub. It can start your runs and
+        read your results, nothing else; you can remove it any time in the Activity tab.</p>
+      <p id="setup-msg" class="small" style="color:var(--bad);margin-top:6px" role="status"></p>
     </section>
 
     <div id="app" hidden>
-      <nav class="maintabs" role="tablist">
+      <nav class="tabs" role="tablist" aria-label="Sections">
         <button role="tab" data-panel="digest" aria-selected="true">Daily Digest</button>
-        <button role="tab" data-panel="planner" aria-selected="false">Research Planner</button>
+        <button role="tab" data-panel="planner" aria-selected="false">Research Planner <span id="count-planner" class="count warn" hidden></span></button>
+        <button role="tab" data-panel="log" aria-selected="false">Activity <span id="count-log" class="count bad" hidden></span></button>
       </nav>
 
-      <!-- ============ Daily Digest (Scribe) ============ -->
+      <!-- ================= Daily Digest (Scribe) ================= -->
       <div id="panel-digest" role="tabpanel">
         <section class="card">
           <div class="card-head">
-            <h2>Reader's Digest <span class="muted">new papers on your topics, ranked and summarized</span></h2>
-            <span class="pill">Mon–Fri 09:00 IST by itself</span>
+            <h2>Reader's Digest</h2>
+            <span id="next-digest" class="tag"></span>
           </div>
-          <div class="buttons">
-            <button data-scribe="full" class="primary">Run today's digest now</button>
-            <button data-scribe="smoke">Smoke test <span class="muted">(1 paper)</span></button>
-            <button data-scribe="resend">Re-send last email <span class="muted">(no GPU)</span></button>
+          <p class="lead">Every weekday at 9:00 AM (India time) the newest papers on your topics are found, ranked by
+            relevance and impact, and the best ones are summarized. Each digest is saved here and emailed to you.
+            Nothing new that day means no digest.</p>
+          <div class="buttons" style="margin-top:14px">
+            <button data-scribe="full" class="primary">Get today's digest now</button>
+            <button data-scribe="resend">Email me the last one again</button>
+            <button data-scribe="smoke" class="link">Quick test (1 paper)</button>
           </div>
         </section>
+        <div id="digest-working"></div>
+        <div id="digest-latest"></div>
         <section class="card">
-          <div class="card-head"><h2>Saved digests</h2><button class="link" data-reload>Refresh</button></div>
-          <ul id="list-scribe" class="runs"></ul>
-          <p id="msg-scribe" class="note"></p>
-        </section>
-        <section class="card">
-          <div class="card-head"><h2>Recent runs</h2></div>
-          <ul id="runs-scribe" class="runs"></ul>
-          <p id="runs-msg-scribe" class="note"></p>
+          <div class="card-head"><h2>Earlier digests</h2><button class="link" data-reload type="button">Refresh</button></div>
+          <ul id="digest-list" class="list"></ul>
+          <p id="digest-msg" class="empty small"></p>
         </section>
       </div>
 
-      <!-- ============ Research Planner (EnGuru-lite) ============ -->
+      <!-- ================= Research Planner (EnGuru-lite) ================= -->
       <div id="panel-planner" role="tabpanel" hidden>
         <section class="card">
-          <div class="card-head">
-            <h2>New research plan <span class="muted">literature → data → gaps → hypothesis</span></h2>
-            <span class="pill">15–25 min · Kaggle GPU</span>
+          <h2>Ask a research question</h2>
+          <p class="lead">In about 20 minutes you get a research plan, built in five steps from up to 300 PubMed abstracts.
+            Every number in it links to the sentence it comes from.</p>
+          <div class="steps5" aria-label="What the plan contains">
+            <div class="step"><b>1 Literature</b><span>papers read, main themes</span></div>
+            <div class="step"><b>2 Data</b><span>datasets the field uses</span></div>
+            <div class="step"><b>3 Results so far</b><span>typical and best scores</span></div>
+            <div class="step"><b>4 Gaps</b><span>open problems, with papers</span></div>
+            <div class="step"><b>5 Hypothesis</b><span>a testable idea, scored</span></div>
           </div>
-          <form id="plan-form" class="stack" autocomplete="off">
+          <form id="plan-form" class="stack" autocomplete="off" style="margin-top:16px">
             <label>Your research question
               <textarea id="q" rows="4" required minlength="10" maxlength="2000"
-                placeholder="In <who / setting>, does <what: marker, method, model> <predict | improve | explain> <outcome and metric> compared with <today's best>, and <for whom | through what mechanism>?&#10;&#10;e.g. In stage II–III colon cancer after surgery, does a pathology foundation model on H&amp;E slides predict overall survival (C-index) better than TNM stage, and does the gain come from tumour–stroma signal?"></textarea>
+                placeholder="In <who>, does <what> <predict / improve / explain> <outcome> compared with <today's best>, and <for whom / why>?"></textarea>
             </label>
+            <details id="examples-box">
+              <summary>Need an idea? Try an example</summary>
+              <div id="examples" class="examples" style="margin-top:10px"></div>
+            </details>
             <details>
-              <summary>More detail <span class="muted">(optional, makes the plan sharper)</span></summary>
-              <div class="stack inner">
+              <summary>Add detail (optional, makes the plan sharper)</summary>
+              <div class="stack">
                 <label>What you have and want
-                  <textarea id="ctx" rows="5" placeholder="Data I can use: &#10;Compute and time: &#10;Licence needs: &#10;My hunch: &#10;What would change my mind: &#10;Out of scope: &#10;Where this should end up: "></textarea>
+                  <textarea id="ctx" rows="5" placeholder="Data I can use: &#10;Compute and time: &#10;Licence needs: &#10;My hunch: &#10;What would change my mind: &#10;Out of scope: "></textarea>
                 </label>
-                <label>Your baseline so far
-                  <textarea id="base" rows="2" placeholder="metric, cohort, n — e.g. C-index 0.742, clinical Cox model, TCGA-COAD (n = 450)"></textarea>
+                <label>Your own results so far (the plan must beat them)
+                  <textarea id="base" rows="2" placeholder="e.g. C-index 0.742 with a clinical Cox model on TCGA-COAD (n = 425)"></textarea>
                 </label>
                 <div class="row2">
                   <label>Years of PubMed
                     <input id="years" type="number" min="1" max="50" value="10">
                   </label>
-                  <label>Seed papers
-                    <input id="seeds" placeholder="PMIDs or DOIs, comma-separated" spellcheck="false">
+                  <label>Key papers you already know
+                    <input id="seeds" placeholder="PubMed IDs or DOIs, separated by commas" spellcheck="false">
                   </label>
                 </div>
               </div>
             </details>
             <div class="row-end">
-              <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted">(about half the GPU time)</span></label>
-              <button type="submit" class="primary">Run research plan</button>
+              <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted small">(fewer papers, about 10 min)</span></label>
+              <button type="submit" class="primary">Make my research plan</button>
             </div>
           </form>
-          <p class="note">Runs privately (your question never appears anywhere public). The plan appears under Saved plans; a short email says when.</p>
+          <p class="small muted" style="margin-top:12px">Private: your question is never shown anywhere public. You'll get an email when the plan is ready.</p>
+        </section>
+        <div id="planner-working"></div>
+        <div id="plan-list"></div>
+        <p id="plan-msg" class="empty small"></p>
+      </div>
+
+      <!-- ================= Activity log ================= -->
+      <div id="panel-log" role="tabpanel" hidden>
+        <section class="card">
+          <div class="card-head"><h2>Activity</h2><button class="link" data-reload type="button">Refresh</button></div>
+          <p class="lead">Every run, newest first, including the ones that did not work and why. Successful results are in the
+            other two tabs.</p>
+          <div id="log" class="log" style="margin-top:10px"></div>
+          <p id="log-msg" class="empty small"></p>
         </section>
         <section class="card">
-          <div class="card-head"><h2>Saved plans</h2><button class="link" data-reload>Refresh</button></div>
-          <ul id="list-enguru" class="runs"></ul>
-          <p id="msg-enguru" class="note"></p>
-        </section>
-        <section class="card">
-          <div class="card-head"><h2>Recent runs</h2></div>
-          <ul id="runs-planner" class="runs"></ul>
-          <p id="runs-msg-planner" class="note"></p>
+          <h2>This device</h2>
+          <p class="lead">Your GitHub key is stored in this browser only. Remove it here when you stop using this device.</p>
+          <div class="buttons" style="margin-top:12px"><button id="forget" type="button">Remove my key from this browser</button></div>
         </section>
       </div>
     </div>
 
-    <!-- A saved result, shown in its own isolated shadow DOM: its own styles, no scripts, nothing else of this page. -->
+    <!-- A saved result, drawn in an isolated shadow DOM with its own styles; nothing executable is kept. -->
     <div id="viewer" class="viewer" hidden>
       <div class="viewer-bar">
+        <button id="viewer-close" type="button">← Back</button>
         <div class="viewer-title"><b id="viewer-title"></b> <span id="viewer-sub" class="muted"></span></div>
-        <div class="viewer-actions">
-          <button id="viewer-download" hidden>Download</button>
-          <button id="viewer-close" class="primary">Close</button>
-        </div>
+        <button id="viewer-download" type="button" hidden>Download</button>
       </div>
       <div id="viewer-body" class="viewer-body"></div>
     </div>
@@ -143,6 +224,9 @@
     <p id="toast" class="toast" role="status" hidden></p>
   </main>
 
-  <footer>Runs on GitHub Actions and Kaggle's free GPUs · results are read from your private repository · this page stores nothing but your token, in this browser</footer>
+  <footer class="wrap">Runs on GitHub Actions and Kaggle's free GPUs, with open-source tools
+    (<a href="https://github.com/anandulle/scribe" target="_blank" rel="noopener">Scribe</a>,
+    <a href="https://github.com/anandulle/EnGuru-lite" target="_blank" rel="noopener">EnGuru-lite</a>).
+    Results stay in your private repository; this page keeps nothing but your key, in this browser.</footer>
 </body>
 </html>
