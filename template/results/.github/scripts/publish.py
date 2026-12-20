@@ -8,8 +8,8 @@ saved there: a daily digest (scribe/<day>/) or a research plan (enguru/<run>/). 
        key  = PBKDF2-HMAC-SHA256(code, salt, 600000) -> 64 bytes = AES-256 key | HMAC-SHA256 key
        file = "RR2" | salt(16) | iv(16) | HMAC(iv | ciphertext)(32) | AES-256-CBC(content)
   2. put the locked files on your site (r/<random id>.bin, r/<id>.zip.bin) with the deploy key RUNNER_DEPLOY_KEY;
-  3. rebuild r/index.json from every result: status only (kind, id, time, label, done/failed) - no titles,
-     questions, papers or numbers, so the site can show progress without showing anything you made;
+  3. rebuild r/index.json from every result: status only (kind, id, time, done/failed, trial) - nothing a person
+     wrote or a model generated (not even the plan's label, which goes only into the email subject);
   4. email the link and the code (the code exists only in that email: never stored or logged);
   5. write published.json (id, link, time; never the code) so a result is published once.
 
@@ -128,8 +128,7 @@ def status_index(items: list[tuple[str, Path, dict]], ids: dict[Path, str]) -> l
         row = {"kind": kind, "status": "done" if ok(kind, folder, meta) else "failed",
                "finished": str(meta.get("finished", ""))[:20], "run_id": str(meta.get("run_id", ""))[:20],
                "minutes": meta.get("minutes") if isinstance(meta.get("minutes"), (int, float)) else None,
-               "trial": bool(meta.get("quick") or meta.get("smoke")),
-               "label": " ".join(str(meta.get("label", "")).split())[:60]}   # your own short name, if you gave one
+               "trial": bool(meta.get("quick") or meta.get("smoke"))}
         if ids.get(folder):
             row["id"] = ids[folder]
         if row["status"] == "failed":                # the technical reason (never the question: see cloud.py)
@@ -139,6 +138,14 @@ def status_index(items: list[tuple[str, Path, dict]], ids: dict[Path, str]) -> l
 
 
 # ---- the site ----------------------------------------------------------------------------------------
+
+def known_hosts(path: Path) -> str:
+    """GitHub's SSH host keys, read from its API over verified HTTPS: a push can only ever reach GitHub."""
+    import urllib.request
+    keys = json.loads(urllib.request.urlopen("https://api.github.com/meta", timeout=30).read())["ssh_keys"]
+    path.write_text("".join(f"github.com {k}\n" for k in keys), encoding="utf-8")
+    return f"-o StrictHostKeyChecking=yes -o UserKnownHostsFile={path}"
+
 
 def push_site(files: dict[str, bytes], key: str, attempts: int = 3) -> None:
     """Write files (path -> bytes) into the site repository in one commit."""
@@ -150,8 +157,7 @@ def push_site(files: dict[str, bytes], key: str, attempts: int = 3) -> None:
             key_file = tmp / "key"
             key_file.write_text(key.strip() + "\n", encoding="utf-8")
             key_file.chmod(0o600)
-            env["GIT_SSH_COMMAND"] = (f"ssh -i {key_file} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new "
-                                      "-o UserKnownHostsFile=/dev/null")
+            env["GIT_SSH_COMMAND"] = f"ssh -i {key_file} -o IdentitiesOnly=yes {known_hosts(tmp / 'known_hosts')}"
         repo = tmp / "site"
 
         def git(*a, check=True):
@@ -265,6 +271,7 @@ def main(root: Path) -> int:
                 files[f"r/{rid}.zip.bin"] = seal((folder / data).read_bytes(), code)
             ids[folder], codes[folder] = rid, code
     files["r/index.json"] = json.dumps(status_index(items, ids), indent=1).encode()
+    files["r/OWNER"] = (os.environ.get("GITHUB_REPOSITORY_OWNER", "") + "\n").encode()   # whose results r/ holds
 
     try:
         push_site(files, os.environ.get("RUNNER_DEPLOY_KEY", ""))

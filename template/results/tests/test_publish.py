@@ -88,7 +88,8 @@ def test_everything_is_locked_and_the_site_sees_status_only(tmp_path, monkeypatc
     rows = json.loads(index)
     assert [r["kind"] for r in rows] == ["scribe", "enguru", "enguru", "scribe"]
     assert {r["status"] for r in rows if r["kind"] == "enguru"} == {"done", "failed"}
-    assert next(r for r in rows if r.get("label"))["run_id"] == "77"
+    assert all("label" not in r for r in rows) and "colon" not in index      # a typed label is not public either
+    assert next(r for r in rows if r["run_id"] == "77")["status"] == "done"
     assert next(r for r in rows if r["status"] == "failed")["reason"] == "No model could run"
     pub = (tmp_path / "enguru" / "plan-1-kaggle" / "published.json").read_text()
     assert rid in pub and code not in pub                            # the code lives only in the email

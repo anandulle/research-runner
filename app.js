@@ -1,5 +1,5 @@
 // Research Runner (status page). It never sees anything a run made:
-//   r/index.json   on this site, written by your results repository's publisher: kind, time, done/failed, label
+//   r/index.json   on this site, written by your results repository's publisher: kind, time, done/failed, trial
 //   GitHub Actions run status (with your key): live progress, durations, start buttons
 // Every result is locked; "Open" leads to open.html, which asks for the one-time code from the result's email.
 // The key lives only in this browser and is sent only to api.github.com (permission: Actions, nothing else).
@@ -125,7 +125,8 @@ const state = { index: [], runs: { digest: [], planner: [] }, problems: [] };
 async function loadIndex() {
   try {
     const res = await fetch("r/index.json", { cache: "no-store" });
-    state.index = res.ok ? await res.json() : [];
+    const data = res.ok ? await res.json() : [];
+    state.index = Array.isArray(data) ? data.filter((r) => r && typeof r === "object") : [];
   } catch { state.index = []; }
 }
 async function loadRuns(flow) {
@@ -142,8 +143,7 @@ async function reload() {
   if (connected()) jobs.push(loadRuns("digest"), loadRuns("planner"));
   (await Promise.allSettled(jobs)).forEach((r) => { if (r.status === "rejected") state.problems.push(r.reason.message); });
   loading = false;
-  render();
-  schedule();
+  try { render(); } finally { schedule(); }       // a bad status list must not stop the refreshing
 }
 let timer;
 function schedule() {
@@ -157,7 +157,7 @@ const results = (kind) => state.index.filter((r) => r.kind === kind);
 // Typical duration from your own history: the median of finished runs (index first, Actions as a fallback).
 function typicalMinutes(flow) {
   const kind = flows()[flow].kind;
-  const fromIndex = results(kind).filter((r) => r.status === "done" && r.minutes > 0).map((r) => r.minutes);
+  const fromIndex = results(kind).filter((r) => r.status === "done" && !r.trial && r.minutes > 0).map((r) => r.minutes);
   const fromRuns = state.runs[flow].filter((r) => outcome(r) === "done").map(runMinutes).filter((m) => m > 3);
   const m = median(fromIndex.length >= 2 ? fromIndex : fromRuns);
   return { minutes: m ? Math.round(m) : null, from: fromIndex.length >= 2 ? fromIndex.length : fromRuns.length };
@@ -175,7 +175,7 @@ const PLAN_STEPS = [
 const START_SHARE = 0.20;                                   // getting a GPU and loading the model
 
 function renderPipeline() {
-  const run = running("planner")[0];
+  const run = running("planner").find((r) => r.status === "in_progress") || running("planner")[0];
   const typical = typicalMinutes("planner");
   const total = typical.minutes || 25;
   let at = -1, pct = 0;
@@ -218,11 +218,11 @@ function renderCountdown() {
   const next = nextDigestAt();
   const mins = (next - Date.now()) / 60000;
   const frac = Math.max(0, Math.min(1, 1 - mins / (24 * 60)));
-  const h = Math.floor(mins / 60), m = Math.round(mins % 60);
+  const total = Math.max(0, Math.round(mins)), h = Math.floor(total / 60), m = total % 60;
   const day = next.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
   $("countdown").replaceChildren(
     el("div", { class: "ring", style: `--p:${Math.round(frac * 100)}` },
-      el("div", { class: "ring-in" }, el("b", { textContent: h >= 24 ? `${Math.floor(h / 24)} d` : h ? `${h} h ${m} m` : `${m} min` }),
+      el("div", { class: "ring-in" }, el("b", { textContent: h >= 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : h ? `${h} h ${m} m` : `${m} min` }),
         el("span", { textContent: "to the next digest" }))),
     el("p", { class: "small muted center", textContent: `${day}, 9:00 AM IST` }));
 }
@@ -254,7 +254,7 @@ function renderStrip() {
 // ---- lists -------------------------------------------------------------------------------------------------
 function resultItem(r, name) {
   return el("li", {}, el("div", { class: "item" },
-    el("span", { class: "grow" }, el("b", { textContent: r.label || name }),
+    el("span", { class: "grow" }, el("b", { textContent: name }),
       el("span", { class: "small muted", textContent: `  ${when(r.finished)}` }),
       r.trial ? el("span", { class: "tag", style: "margin-left:8px", textContent: "trial" }) : null),
     el("a", { class: "btn primary", href: `open.html#${r.id}`, textContent: "Open" })));

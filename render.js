@@ -1,6 +1,5 @@
-// Shared by the dashboard (app.js) and the code-protected viewer (open.js):
-//   RR.draw(host, html, dark)  draw a saved result page exactly as designed, isolated in a shadow root
-//   RR.theme                   the light / dark switch
+// RR.wireTheme / RR.onTheme   the light / dark switch (index.html and open.html)
+// RR.draw(host, html, dark)    draw an unlocked result exactly as designed, isolated in a shadow root (open.js)
 // A saved page comes from our own pipelines (EnGuru-lite's summary.html, Scribe's digest). It keeps its own
 // styles (":root"/"html" become ":host"; its dark-mode block follows the switch); anything executable is removed,
 // and the page's Content-Security-Policy blocks scripts anyway.
@@ -77,7 +76,5 @@ window.RR = (() => {
     }
   }
 
-  function clear(host) { if (host.shadowRoot) host.shadowRoot.replaceChildren(); }
-
-  return { draw, clear, isDark, wireTheme, onTheme: (fn) => listeners.push(fn) };
+  return { draw, isDark, wireTheme, onTheme: (fn) => listeners.push(fn) };
 })();

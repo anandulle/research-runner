@@ -4,7 +4,7 @@
 
 - **Daily Digest.** Every weekday at 9:00 AM (India time, adjustable) it finds the newest papers on your topics, ranks
   them by relevance and impact, and summarizes the best ones ([Scribe](https://github.com/anandulle/scribe)).
-- **Research Planner.** Type a research question; about 20 minutes later you get a research plan: what is known,
+- **Research Planner.** Type a research question; about 30 minutes later you get a research plan: what is known,
   which datasets exist, what results look like so far, where the gaps are, and a testable hypothesis, scored. Every
   number links to the sentence it comes from ([EnGuru-lite](https://github.com/anandulle/EnGuru-lite)).
 
@@ -21,7 +21,7 @@ The code is open; **what it makes for you is never public, for anyone who sets i
 |---|---|---|
 | Your questions, digests, plans, the papers they list, your search history | your **private** `research-results` repository | you |
 | Each result on your website | only as a **locked** file (AES-256; the key comes from a one-time code) | whoever has the code from that result's email |
-| Your website | a public status page: *a run is going / done / failed*, and an **Open** button | anyone, but it shows nothing you made |
+| Your website | a public status page: *a run is going / done / failed* and when, and an **Open** button | anyone, but it shows nothing you made (not even a plan's label) |
 | Public run logs (Scribe) | no topic, paper or file name is printed | anyone, but there is nothing in them |
 | The Research Planner's run | in your private repository; the question is read from the run's own event file and never logged | you |
 
@@ -47,7 +47,7 @@ app password (typed without showing), where emails go, and optionally your diges
 
 1. copies the open-source code: `scribe`, `EnGuru-lite`, `research-runner` (your website);
 2. creates your **private** `research-results` repository (from [template/results](template/results));
-3. makes two write-only keys, one per repository they may write to, and stores them as secrets;
+3. makes two deploy keys, each able to read and write one repository, and stores them as secrets;
 4. stores every secret through `gh` (sent only to GitHub, never written to disk);
 5. clears any results copied with the website, and turns on Actions, the digest's schedule and the website.
 
@@ -60,7 +60,8 @@ permission *Actions: Read and write*, nothing else).
 **The digest** needs nothing from you: each weekday an email brings a link and a code. **A research plan:**
 
 1. Research Planner → write your question (the grey text shows the pattern; *Try an example* fills one in).
-2. Optional: *Add detail* (your data, your own results so far, years of PubMed, papers you know) and a short name.
+2. Optional: *Add detail* (your data, your own results so far, years of PubMed, papers you know) and a short name
+   (used only in your email's subject).
 3. **Make my research plan.** The five steps light up as it works; you can close the page.
 4. The email brings **Open it** and a 10-letter code. The plan opens in any browser; **Save as HTML** keeps a copy and
    **Data (.zip)** gives the whole run, to continue on a laptop with EnGuru-lite's agent team (datasets with licences,

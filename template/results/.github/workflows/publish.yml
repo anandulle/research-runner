@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main                  # the latest main, not the commit that queued this run: it sees what earlier runs published
 
       - uses: actions/setup-python@v5
         with:
@@ -46,6 +48,7 @@ jobs:
           git commit -q -m "published"
           for i in 1 2 3; do
             git push -q origin HEAD:main && exit 0
-            git pull -q --rebase origin main; sleep $((i * 3))
+            sleep $((i * 3))
+            git pull -q --rebase origin main || { git rebase --abort; exit 1; }
           done
           exit 1

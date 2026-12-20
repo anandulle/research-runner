@@ -14,11 +14,15 @@ digest's topics (a Scribe config.yaml).
 What it does, in your GitHub account:
   1. copies (forks) the open-source code: scribe, EnGuru-lite, research-runner (your website);
   2. creates your PRIVATE results repository from template/results (everything your runs make lives only there);
-  3. makes two write-only keys: one that can write to your results repository only (for scribe and EnGuru-lite),
-     one that can write to your website only (for the publisher); private halves go straight into GitHub secrets;
+  3. makes two deploy keys, each able to read and write ONE repository: your results repository (used by scribe)
+     and your website (used by the publisher); the private halves go straight into GitHub secrets (only workflows
+     in your own repositories can use them);
   4. saves every secret (asked without echo, sent only to GitHub through `gh`, never written to disk);
   5. clears results copied from someone else's website, turns on Actions, the digest's schedule, and the website.
-Every step is safe to run again: what exists already is kept.
+Every step is safe to run again: what exists already is kept, and anything left half-done is completed.
+
+    --with-first-pass   also give the public EnGuru-lite copy the secrets for its own topic-name workflow
+                        (not needed for the Research Planner, which runs in your private results repository)
 """
 
 from __future__ import annotations
@@ -96,8 +100,8 @@ def check_tools() -> str:
     return run("gh", "api", "user", "--jq", ".login", quiet=True)
 
 
-def fork_code(owner: str) -> tuple[dict[str, str], set[str]]:
-    repos, new = {}, set()
+def fork_code(owner: str) -> dict[str, str]:
+    repos = {}
     for key, name in CODE.items():
         repo = f"{owner}/{name}"
         if exists(repo):
@@ -105,26 +109,31 @@ def fork_code(owner: str) -> tuple[dict[str, str], set[str]]:
         else:
             gh("repo", "fork", f"{UPSTREAM}/{name}", "--clone=false", "--default-branch-only")
             say(f"  {repo}: copied")
-            new.add(key)
         repos[key] = repo
-    return repos, new
+    return repos
+
+
+def has_file(repo: str, path: str) -> bool:
+    return subprocess.run(["gh", "api", f"repos/{repo}/contents/{path}"], capture_output=True).returncode == 0
 
 
 def create_results(owner: str) -> str:
     repo = f"{owner}/{RESULTS}"
-    if exists(repo):
+    if exists(repo) and has_file(repo, ".github/workflows/publish.yml"):
         say(f"  {repo}: already there (left as it is)")
         return repo
-    gh("repo", "create", repo, "--private", "--description", "My Research Runner results (private)")
+    if not exists(repo):
+        gh("repo", "create", repo, "--private", "--description", "My Research Runner results (private)")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "r"
         shutil.copytree(TEMPLATE, work)
         for cmd in (["init", "-q", "-b", "main"], ["add", "-A"],
                     ["-c", "user.name=research-bot", "-c", "user.email=research-bot@users.noreply.github.com",
                      "commit", "-q", "-m", "Research Runner results repository"],
-                    ["remote", "add", "origin", f"https://github.com/{repo}.git"], ["push", "-q", "origin", "main"]):
-            run("git", "-C", str(work), *cmd)
-    say(f"  {repo}: created (private)")
+                    ["remote", "add", "origin", f"https://github.com/{repo}.git"],
+                    ["pull", "-q", "--rebase", "origin", "main"], ["push", "-q", "origin", "main"]):
+            run("git", "-C", str(work), *cmd, check=cmd[0] != "pull")    # pull: an empty new repository has nothing
+    say(f"  {repo}: ready (private, with its workflows)")
     return repo
 
 
@@ -142,16 +151,23 @@ def deploy_key(target: str, title: str) -> str:
         return key.read_text(encoding="utf-8") if key.exists() else ""
 
 
-def clear_copied_results(site: str) -> None:
-    """A copied website carries someone else's locked files and status list: start empty."""
+def clear_copied_results(site: str, owner: str) -> None:
+    """A copied website carries someone else's locked files and status list: start empty, once. r/OWNER records whose
+    results r/ holds, so a rerun clears a copy that was missed and never touches your own results."""
+    marker = run("gh", "api", f"repos/{site}/contents/r/OWNER", "-H", "Accept: application/vnd.github.raw",
+                 check=False, quiet=True)
+    if marker.strip() == owner:
+        say(f"  {site}: holds your own results (left as they are)")
+        return
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "s"
         run("gh", "repo", "clone", site, str(work), "--", "-q", "--depth", "1")
-        if DRY or not (work / "r").exists():
+        if DRY:
             return
-        shutil.rmtree(work / "r")
+        shutil.rmtree(work / "r", ignore_errors=True)
         (work / "r").mkdir()
         (work / "r" / "index.json").write_text("[]\n", encoding="utf-8")
+        (work / "r" / "OWNER").write_text(owner + "\n", encoding="utf-8")
         for cmd in (["add", "-A"], ["-c", "user.name=research-bot", "-c", "user.email=research-bot@users.noreply.github.com",
                                     "commit", "-q", "-m", "Start with an empty results list"], ["push", "-q"]):
             run("git", "-C", str(work), *cmd, check=cmd[0] != "commit")
@@ -162,7 +178,10 @@ def main() -> int:
     global DRY
     ap = argparse.ArgumentParser(description="Set up your own Research Runner.")
     ap.add_argument("--dry-run", action="store_true", help="show every step; change nothing")
-    DRY = ap.parse_args().dry_run
+    ap.add_argument("--with-first-pass", action="store_true",
+                    help="also set up EnGuru-lite's own public topic-name workflow (not needed for the planner)")
+    args = ap.parse_args()
+    DRY = args.dry_run
 
     say("Research Runner setup" + ("  (dry run: nothing is changed)" if DRY else ""))
     owner = check_tools()
@@ -175,10 +194,10 @@ def main() -> int:
     topics_file = ask("Your digest's topics: path to a Scribe config.yaml (Enter to skip; add it later)", "TOPICS_FILE", default="-")
 
     say("\n1. The open-source code")
-    repos, copied = fork_code(owner)
+    repos = fork_code(owner)
     say("2. Your private results repository")
     results = create_results(owner)
-    say("3. Write-only keys")
+    say("3. Deploy keys (each reads and writes one repository)")
     results_key = deploy_key(results, "Research Runner: scribe + EnGuru-lite save results")
     site_key = deploy_key(repos["site"], "Research Runner: publisher writes locked results")
     say("4. Secrets")
@@ -187,23 +206,21 @@ def main() -> int:
         secret(results, name, value)
     for name, value in {**common, "SCRIBE_EMAIL_FROM": sender, "SCRIBE_EMAIL_TO": to, "RESULTS_DEPLOY_KEY": results_key}.items():
         secret(repos["scribe"], name, value)
-    for name, value in {**common, "ENGURU_EMAIL_FROM": sender, "ENGURU_EMAIL_TO": to, "RESULTS_DEPLOY_KEY": results_key}.items():
-        secret(repos["enguru"], name, value)
+    if args.with_first_pass:                   # opt-in: the planner itself needs nothing in this public copy
+        for name, value in {**common, "ENGURU_EMAIL_FROM": sender, "ENGURU_EMAIL_TO": to,
+                            "RESULTS_DEPLOY_KEY": results_key}.items():
+            secret(repos["enguru"], name, value)
     if topics_file != "-":
         secret(repos["scribe"], "SCRIBE_CONFIG", Path(topics_file).expanduser().read_text(encoding="utf-8"))
         gh("variable", "set", "ENABLE_DIGEST", "--repo", repos["scribe"], "--body", "true")
     say("  saved (values sent only to GitHub)")
     say("5. Website, Actions and schedule")
-    if "site" in copied:                      # only a website copied just now; never an existing one
-        clear_copied_results(repos["site"])
-    for repo in (repos["scribe"], repos["enguru"]):
-        gh("api", "-X", "PUT", f"repos/{repo}/actions/permissions", "-F", "enabled=true", check=False)
+    clear_copied_results(repos["site"], owner)
+    gh("api", "-X", "PUT", f"repos/{repos['scribe']}/actions/permissions", "-F", "enabled=true", check=False)
     for wf in ("daily-digest.yml", "build-cache.yml"):
         gh("workflow", "enable", wf, "--repo", repos["scribe"], check=False)
     gh("api", "-X", "POST", f"repos/{repos['site']}/pages", "--input", "-",
        input_text=json.dumps({"source": {"branch": "main", "path": "/"}}), check=False, shown="settings")
-    if repos["site"].split("/")[1] != "research-runner":
-        gh("variable", "set", "SITE_REPO", "--repo", results, "--body", repos["site"])
 
     url = f"https://{owner.lower()}.github.io/{CODE['site']}/"
     say(f"""

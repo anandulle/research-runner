@@ -1,7 +1,7 @@
 {
   "name": "Research Runner",
   "short_name": "Research",
-  "description": "Start Scribe and EnGuru-lite cloud runs and follow them.",
+  "description": "Your research digest and research plans: status, and each result opens with its emailed code.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
