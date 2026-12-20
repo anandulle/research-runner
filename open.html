@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- This page fetches only its own site's locked file and unlocks it in your browser; nothing is sent anywhere. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2563eb">
+  <title>Open your result · Research Runner</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script src="render.js" defer></script>
+  <script src="open.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./">
+        <img src="icon.svg" alt="" width="34" height="34">
+        <span><h1>Research Runner</h1><small>Open a result</small></span>
+      </a>
+      <button id="theme" class="icon-btn" type="button"></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="ask" class="card unlock">
+      <h2>Enter the code from your email</h2>
+      <p class="lead">This result is locked so that only you can read it. Type the 10-letter code from the email that
+        brought you here. It is checked on this device; nothing is sent anywhere.</p>
+      <form id="code-form" class="buttons" autocomplete="off" style="margin-top:16px">
+        <input id="code" class="code-input" inputmode="text" autocapitalize="characters" spellcheck="false"
+               placeholder="ABCDE-FGHJK" maxlength="14" aria-label="Code from your email" required>
+        <button type="submit" class="primary">Open</button>
+      </form>
+      <p id="msg" class="small" role="status" style="margin-top:10px"></p>
+    </section>
+  </main>
+
+  <div id="viewer" class="viewer" hidden>
+    <div class="viewer-bar">
+      <a class="btn" href="./" title="All results">← Research Runner</a>
+      <div class="viewer-title"><b id="title"></b></div>
+      <button id="save" type="button" title="Save this page as an .html file you can open in any browser">Save as HTML</button>
+      <button id="theme2" class="icon-btn" type="button" aria-label="Switch light / dark"></button>
+    </div>
+    <div id="page" class="viewer-body"></div>
+  </div>
+</body>
+</html>

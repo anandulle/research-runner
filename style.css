@@ -65,7 +65,8 @@ button, .btn { font: inherit; font-weight: 600; font-size: 14.5px; border-radius
                display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 button:hover, .btn:hover { border-color: var(--accent); text-decoration: none; }
 button:disabled { opacity: 0.55; cursor: progress; }
-button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+button.primary, .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.icon-btn { display: inline-flex; }
 button.link { background: none; border: none; color: var(--accent); padding: 4px 2px; min-height: 0; }
 .buttons { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
@@ -143,6 +144,7 @@ details .stack { margin-top: 12px; }
 .list li:first-child { border-top: none; }
 .list .item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 2px; width: 100%;
               background: none; border: none; border-radius: 0; font-weight: 400; text-align: left; min-height: 0; color: var(--fg); }
+.list .item:hover { text-decoration: none; }
 .list .item:hover b { color: var(--accent); }
 .list .item .grow { flex: 1; min-width: 0; }
 .empty { color: var(--muted); padding: 4px 0; }
@@ -169,6 +171,12 @@ details .stack { margin-top: 12px; }
 .viewer-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
 .viewer-body { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
 body.noscroll { overflow: hidden; }
+
+/* ---- open.html: unlock with the code from the email ---- */
+.unlock { max-width: 560px; margin: 40px auto; }
+.code-input { flex: 1; min-width: 200px; font: 700 22px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 3px;
+              text-transform: uppercase; text-align: center; }
+.viewer-bar .btn { min-height: 38px; padding: 8px 12px; font-size: 14px; }
 
 /* ---- toast ---- */
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: min(92vw, 620px); z-index: 30;
