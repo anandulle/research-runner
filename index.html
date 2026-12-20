@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Only this site's own script and GitHub's API: no third-party code can see the token. -->
+  <!-- Only this site's own script, and requests only to GitHub's API: no third-party code can see the token. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#2457c5">
   <title>Research Runner</title>
@@ -21,7 +21,7 @@
       <img src="icon.svg" alt="" width="36" height="36">
       <div>
         <h1>Research Runner</h1>
-        <p class="sub">Start your cloud research runs. Results arrive by email.</p>
+        <p class="sub">Your daily digest and your research plans, run in the cloud.</p>
       </div>
     </div>
     <button id="forget" class="link" hidden>Forget token</button>
@@ -33,61 +33,116 @@
       <h2>Connect to GitHub <span class="muted">(once on this device)</span></h2>
       <ol class="steps">
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-        <li><b>Repository access:</b> <i>Only select repositories</i> → <code>scribe</code> and <code>EnGuru-lite</code>.</li>
-        <li><b>Permissions → Repository → Actions:</b> <i>Read and write</i>. Nothing else.</li>
+        <li><b>Repository access:</b> <i>Only select repositories</i> → <code>scribe</code> and <code>research-results</code>.</li>
+        <li><b>Permissions → Repository:</b> <i>Actions: Read and write</i> and <i>Contents: Read-only</i>. Nothing else.</li>
         <li>Pick an expiry (e.g. 90 days), generate, and paste it here.</li>
       </ol>
       <form id="token-form" class="row" autocomplete="off">
         <input id="token" type="password" placeholder="github_pat_…" spellcheck="false" aria-label="GitHub token">
         <button type="submit" class="primary">Connect</button>
       </form>
-      <p class="note">The token is kept only in this browser and sent only to api.github.com. It can start and read
-        workflow runs in those two repositories, nothing else.</p>
+      <p class="note">The token is kept only in this browser and sent only to api.github.com. It can start runs and
+        read your saved results in those two repositories, nothing else.</p>
       <p id="setup-msg" class="msg" role="status"></p>
     </section>
 
     <div id="app" hidden>
-      <section class="card">
-        <div class="card-head">
-          <h2>EnGuru-lite <span class="muted">research question → first pass</span></h2>
-          <span class="pill">15–25 min · Kaggle GPU</span>
-        </div>
-        <form id="enguru-form" class="grid" autocomplete="off">
-          <label>Topic name
-            <input id="topic" list="topics" placeholder="e.g. colon_survival" required pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,63}" spellcheck="false">
-            <datalist id="topics"></datalist>
-          </label>
-          <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted">(about half the GPU time)</span></label>
-          <button type="submit" class="primary">Run first pass</button>
-        </form>
-        <p class="note">A name from your <code>ENGURU_TOPICS</code> secret. The summary and the run folder come by email.</p>
-      </section>
+      <nav class="maintabs" role="tablist">
+        <button role="tab" data-panel="digest" aria-selected="true">Daily Digest</button>
+        <button role="tab" data-panel="planner" aria-selected="false">Research Planner</button>
+      </nav>
 
-      <section class="card">
-        <div class="card-head">
-          <h2>Scribe <span class="muted">daily research digest</span></h2>
-          <span class="pill">Mon–Fri 09:00 IST by itself</span>
-        </div>
-        <div class="buttons">
-          <button data-scribe="full" class="primary">Send today's digest now</button>
-          <button data-scribe="smoke">Smoke test <span class="muted">(1 paper)</span></button>
-          <button data-scribe="resend">Re-send last email <span class="muted">(no GPU)</span></button>
-        </div>
-      </section>
+      <!-- ============ Daily Digest (Scribe) ============ -->
+      <div id="panel-digest" role="tabpanel">
+        <section class="card">
+          <div class="card-head">
+            <h2>Reader's Digest <span class="muted">new papers on your topics, ranked and summarized</span></h2>
+            <span class="pill">Mon–Fri 09:00 IST by itself</span>
+          </div>
+          <div class="buttons">
+            <button data-scribe="full" class="primary">Run today's digest now</button>
+            <button data-scribe="smoke">Smoke test <span class="muted">(1 paper)</span></button>
+            <button data-scribe="resend">Re-send last email <span class="muted">(no GPU)</span></button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Saved digests</h2><button class="link" data-reload>Refresh</button></div>
+          <ul id="list-scribe" class="runs"></ul>
+          <p id="msg-scribe" class="note"></p>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Recent runs</h2></div>
+          <ul id="runs-scribe" class="runs"></ul>
+          <p id="runs-msg-scribe" class="note"></p>
+        </section>
+      </div>
 
-      <section class="card">
-        <div class="card-head">
-          <h2>Recent runs</h2>
-          <button id="refresh" class="link">Refresh</button>
+      <!-- ============ Research Planner (EnGuru-lite) ============ -->
+      <div id="panel-planner" role="tabpanel" hidden>
+        <section class="card">
+          <div class="card-head">
+            <h2>New research plan <span class="muted">literature → data → gaps → hypothesis</span></h2>
+            <span class="pill">15–25 min · Kaggle GPU</span>
+          </div>
+          <form id="plan-form" class="stack" autocomplete="off">
+            <label>Your research question
+              <textarea id="q" rows="4" required minlength="10" maxlength="2000"
+                placeholder="In <who / setting>, does <what: marker, method, model> <predict | improve | explain> <outcome and metric> compared with <today's best>, and <for whom | through what mechanism>?&#10;&#10;e.g. In stage II–III colon cancer after surgery, does a pathology foundation model on H&amp;E slides predict overall survival (C-index) better than TNM stage, and does the gain come from tumour–stroma signal?"></textarea>
+            </label>
+            <details>
+              <summary>More detail <span class="muted">(optional, makes the plan sharper)</span></summary>
+              <div class="stack inner">
+                <label>What you have and want
+                  <textarea id="ctx" rows="5" placeholder="Data I can use: &#10;Compute and time: &#10;Licence needs: &#10;My hunch: &#10;What would change my mind: &#10;Out of scope: &#10;Where this should end up: "></textarea>
+                </label>
+                <label>Your baseline so far
+                  <textarea id="base" rows="2" placeholder="metric, cohort, n — e.g. C-index 0.742, clinical Cox model, TCGA-COAD (n = 450)"></textarea>
+                </label>
+                <div class="row2">
+                  <label>Years of PubMed
+                    <input id="years" type="number" min="1" max="50" value="10">
+                  </label>
+                  <label>Seed papers
+                    <input id="seeds" placeholder="PMIDs or DOIs, comma-separated" spellcheck="false">
+                  </label>
+                </div>
+              </div>
+            </details>
+            <div class="row-end">
+              <label class="check"><input id="quick" type="checkbox"> Quick trial <span class="muted">(about half the GPU time)</span></label>
+              <button type="submit" class="primary">Run research plan</button>
+            </div>
+          </form>
+          <p class="note">Runs privately (your question never appears anywhere public). The plan appears under Saved plans; a short email says when.</p>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Saved plans</h2><button class="link" data-reload>Refresh</button></div>
+          <ul id="list-enguru" class="runs"></ul>
+          <p id="msg-enguru" class="note"></p>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>Recent runs</h2></div>
+          <ul id="runs-planner" class="runs"></ul>
+          <p id="runs-msg-planner" class="note"></p>
+        </section>
+      </div>
+    </div>
+
+    <!-- A saved result, shown in its own isolated shadow DOM: its own styles, no scripts, nothing else of this page. -->
+    <div id="viewer" class="viewer" hidden>
+      <div class="viewer-bar">
+        <div class="viewer-title"><b id="viewer-title"></b> <span id="viewer-sub" class="muted"></span></div>
+        <div class="viewer-actions">
+          <button id="viewer-download" hidden>Download</button>
+          <button id="viewer-close" class="primary">Close</button>
         </div>
-        <ul id="runs" class="runs" aria-live="polite"></ul>
-        <p id="runs-msg" class="note"></p>
-      </section>
+      </div>
+      <div id="viewer-body" class="viewer-body"></div>
     </div>
 
     <p id="toast" class="toast" role="status" hidden></p>
   </main>
 
-  <footer>Runs on GitHub Actions and Kaggle's free GPUs · this page stores nothing but your token, in this browser</footer>
+  <footer>Runs on GitHub Actions and Kaggle's free GPUs · results are read from your private repository · this page stores nothing but your token, in this browser</footer>
 </body>
 </html>
